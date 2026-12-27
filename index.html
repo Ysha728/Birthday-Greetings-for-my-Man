@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A surprise for you 💜</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<!--
+  PUT IT ONLINE
+  1. Make a folder with: index.html, photo.jpg, music.mp3 (names must match exactly, lowercase).
+  2. On a computer, go to app.netlify.com/drop and drag the whole folder in.
+  3. Sign up (free) so the site stays up, then copy the link and send it to him.
+  To rename the link: Site configuration > Change site name.
+-->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;font-family:'Cormorant Garamond',Georgia,serif;color:#f6efff;font-size:1.2rem;text-align:center;
+    background:linear-gradient(170deg,#8e6cc7 0%,#56308f 40%,#230b45 100%) fixed;overflow-x:hidden}
+  main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 18px;position:relative;z-index:1}
+  h1,h2{font-family:'Great Vibes',cursive;font-weight:400;text-shadow:0 0 18px #e2c4ff}
+  h1{font-size:2.8rem;line-height:1.25;margin:12px 0}
+  h2{font-size:2.1rem}
+  .hidden{display:none!important}
+  .card{width:100%;max-width:380px;padding:32px 24px;border-radius:28px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(230,208,255,.4);box-shadow:0 0 45px rgba(201,160,255,.55);backdrop-filter:blur(8px)}
+  .lock{font-size:3.2rem}
+  input,button{font:inherit;border-radius:999px;border:0;padding:12px 24px}
+  input{width:100%;text-align:center;margin:12px 0;background:#f4ecff;color:#2d1250}
+  button{background:#d9b8ff;color:#2d1250;font-weight:700;cursor:pointer;box-shadow:0 0 20px #c89bff}
+  button:focus-visible,input:focus-visible,#envelope:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  #hint{margin-top:16px;min-height:1.5em}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+
+  /* envelope */
+  #envelope{width:280px;height:180px;position:relative;background:#c9a7f5;border:0;border-radius:10px;padding:0;box-shadow:0 0 50px #c89bff;animation:bob 2.5s ease-in-out infinite}
+  #flap{position:absolute;inset:0 0 auto 0;height:105px;background:#b38ae8;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s}
+  #seal{position:absolute;left:50%;top:82px;translate:-50%;font-size:2.4rem}
+  #envelope.open{animation:none}
+  #envelope.open #flap{transform:rotateX(180deg)}
+  #envelope.open #seal{opacity:0}
+  @keyframes bob{50%{transform:translateY(-10px)}}
+
+  .polaroid{background:#fff;padding:12px 12px 8px;width:min(300px,100%);transform:rotate(-3deg);margin:18px 0 26px;box-shadow:0 0 35px rgba(220,190,255,.7);color:#47226f}
+  .polaroid img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#e9dcfb}
+  #letter{max-width:440px;width:100%;white-space:pre-wrap;line-height:1.7;text-align:left;font-size:1.3rem;min-height:8em}
+  #music{position:fixed;right:16px;bottom:16px;z-index:3}
+
+  .fx{position:fixed;pointer-events:none;top:-20px;z-index:2;animation:fall linear infinite}
+  @keyframes fall{to{transform:translate(30px,108vh) rotate(360deg)}}
+  .spark{animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+  .heart{top:auto;bottom:-40px;animation:rise linear forwards}
+  @keyframes rise{to{transform:translateY(-110vh) rotate(20deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<main id="page1">
+  <div class="card" id="card">
+    <div class="lock">🔒</div>
+    <h1>A surprise for you, love 💜</h1>
+    <form id="form">
+      <input id="pass" type="password" placeholder="Enter the password" aria-label="Password" autocomplete="off">
+      <button>Open</button>
+    </form>
+    <p id="hint" role="status"></p>
+  </div>
+</main>
+
+<main id="page2" class="hidden">
+  <button id="envelope" aria-label="Open the envelope"><span id="flap"></span><span id="seal">💜</span></button>
+  <p id="tap" style="margin-top:24px">Tap to open</p>
+</main>
+
+<main id="page3" class="hidden">
+  <h1 id="greeting"></h1>
+  <figure class="polaroid">
+    <!-- CHANGE PHOTO: put photo.jpg beside this file -->
+    <img src="photo.jpg" alt="Us together">
+    <figcaption><h2>you &amp; me</h2></figcaption>
+  </figure>
+  <p id="letter"></p>
+  <button id="music" class="hidden">⏸ Pause music</button>
+</main>
+
+<!-- CHANGE MUSIC: put music.mp3 beside this file -->
+<audio id="song" src="music.mp3" loop preload="auto"></audio>
+
+<script>
+// ✏️ CHANGE THESE. Keep the quotes and backticks.
+const PASSWORD = "0728";                              // e.g. your anniversary as DDMM
+const HINT = "Hint: the day we became us 💕";
+const NAME = "babe";                               // his name or nickname
+const LETTER = `Paste your letter here.
+
+Line breaks will show exactly as you type them.
+
+I love you. 💜`;
+
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function particle(char, cls, style) {
+  const s = document.createElement('span');
+  s.className = 'fx ' + cls;
+  s.textContent = char;
+  s.setAttribute('aria-hidden', 'true');
+  Object.assign(s.style, style);
+  document.body.appendChild(s);
+  return s;
+}
+
+// snow and sparkles
+for (let i = 0; i < 40; i++) particle('❄', '', {left: rand(0,100)+'vw', fontSize: rand(8,18)+'px',
+  opacity: rand(.3,.9), animationDuration: rand(7,15)+'s', animationDelay: -rand(0,15)+'s'});
+for (let i = 0; i < 20; i++) particle('✦', 'spark', {left: rand(0,98)+'vw', top: rand(0,98)+'vh',
+  color: '#f3ddff', textShadow: '0 0 10px #fff', animationDelay: -rand(0,3)+'s'});
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if ($('pass').value.trim().toLowerCase() === PASSWORD.toLowerCase()) {
+    $('page1').classList.add('hidden');
+    $('page2').classList.remove('hidden');
+  } else {
+    $('hint').textContent = HINT;
+    $('card').classList.remove('shake');
+    void $('card').offsetWidth;                       // restarts the animation
+    $('card').classList.add('shake');
+  }
+};
+
+const song = $('song'), btn = $('music');
+song.onplay = () => btn.textContent = '⏸ Pause music';
+song.onpause = () => btn.textContent = '▶ Play music';
+btn.onclick = () => song.paused ? song.play().catch(() => {}) : song.pause();
+
+$('envelope').onclick = () => {
+  $('envelope').onclick = null;
+  $('envelope').classList.add('open');
+  $('tap').textContent = '';
+  // music must start directly from his tap, or phones block it
+  song.play().catch(() => btn.textContent = '▶ Play music');
+  setTimeout(() => {
+    $('page2').classList.add('hidden');
+    $('page3').classList.remove('hidden');
+    btn.classList.remove('hidden');
+    $('greeting').textContent = 'Happy birthday 🎂, ${NAME}!`;
+    type([...LETTER], 0);
+  }, 1100);
+};
+
+function type(chars, i) {
+  if (i < chars.length) {
+    $('letter').textContent += chars[i];
+    setTimeout(() => type(chars, i + 1), 45);
+  } else {
+    setInterval(() => {
+      const h = particle(['💜','💖','🤍'][Math.floor(rand(0,3))], 'heart',
+        {left: rand(0,92)+'vw', fontSize: rand(16,34)+'px', animationDuration: rand(4,7)+'s'});
+      setTimeout(() => h.remove(), 7000);
+    }, 350);
+  }
+}
+</script>
+</body>
+</html>
